@@ -1,0 +1,389 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FOGO IQ Challenge — Stop Paying Your Latency Taxes!</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1226;
+    --card:#0f1724;
+    --soft:#e9f0ff;
+    --accent:#8bd3ff;
+    --accent2:#f8a6c1;
+    --muted:#9aa7bd;
+    --glass: rgba(255,255,255,0.04);
+    --pastel1: linear-gradient(135deg, rgba(139,211,255,0.12), rgba(248,166,193,0.08));
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{
+    background: radial-gradient(ellipse at 10% 10%, rgba(139,211,255,0.04), transparent 10%),
+                radial-gradient(ellipse at 90% 90%, rgba(248,166,193,0.03), transparent 15%),
+                var(--bg);
+    color:var(--soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+  }
+  .container{
+    width:100%;
+    max-width:920px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    box-shadow: 0 10px 30px rgba(3,8,23,0.6);
+    padding:28px;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+  }
+  .logo{
+    width:80px;height:80px;border-radius:14px;
+    background:var(--pastel1);
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+    box-shadow: 0 6px 18px rgba(139,211,255,0.06), inset 0 -6px 20px rgba(255,255,255,0.02);
+    color:var(--soft);
+  }
+  h1{margin:0;font-size:20px;line-height:1.1}
+  p.lead{margin:4px 0 0;color:var(--muted);font-size:13px;}
+  .quiz{
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    gap:20px;
+    margin-top:18px;
+  }
+  .card{
+    background:var(--card);
+    padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);
+  }
+  .question{
+    font-size:18px;margin-bottom:12px;
+  }
+  .options{display:grid;gap:10px;}
+  .option{
+    background:var(--glass);
+    padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);
+    cursor:pointer;display:flex;align-items:center;gap:10px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .option:hover{transform:translateY(-4px);box-shadow:0 10px 20px rgba(3,8,23,0.6)}
+  .option.disabled{opacity:0.6;cursor:default;transform:none}
+  .option .letter{
+    width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:var(--bg);background:linear-gradient(180deg,var(--accent),var(--accent2));box-shadow:0 6px 14px rgba(0,0,0,0.45);
+  }
+  .feedback{margin-top:12px;font-size:14px;min-height:22px}
+  .scorebox{
+    padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .small{font-size:13px;color:var(--muted)}
+  .large{font-size:20px;font-weight:600}
+  .progress{
+    height:10px;background:rgba(255,255,255,0.03);border-radius:999px;margin-top:10px;overflow:hidden;
+  }
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+  .controls{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+  button.btn{
+    background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--soft);cursor:pointer;
+  }
+  button.btn.primary{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));color:var(--bg);border:none;font-weight:600;
+  }
+  .end{
+    text-align:center;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+  }
+  .confetti{font-size:40px;opacity:0.9}
+  footer.small{margin-top:14px;color:var(--muted);text-align:center}
+  @media (max-width:900px){
+    .quiz{grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container" role="application" aria-label="FOGO IQ Challenge">
+  <header>
+    <div class="logo">🔥</div>
+    <div>
+      <h1>🔥 FOGO IQ Challenge — Stop Paying Your Latency Taxes! 🔥</h1>
+      <p class="lead">Soft futuristic quiz — 10 questions • +1 per correct answer • Friendly feedback after each question</p>
+    </div>
+  </header>
+
+  <div class="quiz" style="margin-top:18px;">
+    <div class="card" id="mainCard" aria-live="polite">
+      <div id="qwrap">
+        <!-- Question area populated by JS -->
+      </div>
+
+      <div class="feedback" id="feedback" aria-atomic="true"></div>
+
+      <div class="controls" style="margin-top:18px;">
+        <div style="flex:1" class="small" id="progressText">Question 1 of 10</div>
+        <div>
+          <button class="btn" id="restartBtn" onclick="restart()" style="display:none">Restart</button>
+          <button class="btn primary" id="nextBtn" onclick="nextQuestion()" disabled>Next ➜</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card scorebox" aria-hidden="false">
+      <div class="small">Running Score</div>
+      <div class="large" id="score">0 / 0</div>
+      <div class="small" id="liveScoreText">Answer a question to earn points ⚡</div>
+
+      <div class="progress" aria-hidden="true" title="Progress">
+        <i id="progressBar" style="width:0%"></i>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Share</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" onclick="shareScore()">Share on X</button>
+          <button class="btn" onclick="copyLink()">Copy Quiz Link</button>
+        </div>
+      </div>
+
+      <footer class="small">Designed with a soft futuristic feel ✨</footer>
+    </aside>
+  </div>
+</div>
+
+<!-- confetti lib -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+<script>
+const questions = [
+  {
+    q: "What is FOGO built on?",
+    options: ["EVM","SVM","MoveVM","WASM"],
+    correct: 1,
+    hint: "SVM = Solana Virtual Machine."
+  },
+  {
+    q: "What’s FOGO’s main slogan?",
+    options: ["Speed is everything","Build once, deploy everywhere","Stop paying your latency taxes","Scale to infinity"],
+    correct: 2,
+    hint: "That's their signature tagline — about latency."
+  },
+  {
+    q: "FOGO primarily targets which use case?",
+    options: ["Gaming","Institutional trading","NFTs","Social media"],
+    correct: 1,
+    hint: "Designed for high-speed on-chain trading."
+  },
+  {
+    q: "Which validator client does FOGO use or adapt?",
+    options: ["Geth","Firedancer","Lighthouse","Prysm"],
+    correct: 1,
+    hint: "Firedancer is by Jump Crypto."
+  },
+  {
+    q: "Approximate target block time for FOGO?",
+    options: ["1 s","200 ms","40 ms","10 s"],
+    correct: 2,
+    hint: "They aim for ultra-low latency ~20–40 ms."
+  },
+  {
+    q: "What’s the FOGO ecosystem’s community program called?",
+    options: ["Sparks","Flames","FirePoints","TorchTokens"],
+    correct: 1,
+    hint: "Community rewards are called Flames."
+  },
+  {
+    q: "FOGO’s consensus model focuses on:",
+    options: ["Multi-local validators to reduce latency","Proof-of-Work mining","Random node selection","Delegated voting"],
+    correct: 0,
+    hint: "Validators are geographically optimized."
+  },
+  {
+    q: "When did FOGO’s public testnet launch?",
+    options: ["Jan 2024","Jul 2025","May 2023","Nov 2025"],
+    correct: 1,
+    hint: "Public testnet launched mid‑2025."
+  },
+  {
+    q: "What’s one of FOGO’s major design trade-offs?",
+    options: ["Less decentralization for higher speed","Slower finality","Larger block sizes only","No smart contracts"],
+    correct: 0,
+    hint: "Performance often trades off decentralization."
+  },
+  {
+    q: "What does SVM compatibility allow developers to do?",
+    options: ["Deploy Ethereum smart contracts directly","Use Solana-based tooling and programs","Build in JavaScript","Run AI models on chain"],
+    correct: 1,
+    hint: "Solana tooling and programs are compatible."
+  }
+];
+
+let index = 0;
+let score = 0;
+let answered = 0;
+
+function renderQuestion(){
+  const q = questions[index];
+  const qwrap = document.getElementById('qwrap');
+  qwrap.innerHTML = '';
+  const qbox = document.createElement('div');
+  qbox.innerHTML = `
+    <div class="question"><strong>Q${index+1}.</strong> ${escapeHtml(q.q)}</div>
+    <div class="options" id="opts">
+      ${q.options.map((opt,i)=>`
+        <div class="option" role="button" tabindex="0" data-i="${i}" onclick="choose(${i})" onkeydown="if(event.key==='Enter') choose(${i})">
+          <div class="letter">${String.fromCharCode(65+i)}</div>
+          <div>${escapeHtml(opt)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  qwrap.appendChild(qbox);
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('progressText').textContent = `Question ${index+1} of ${questions.length}`;
+}
+
+function choose(i){
+  const q = questions[index];
+  const opts = Array.from(document.querySelectorAll('.option'));
+  if (opts.some(o=>o.classList.contains('disabled'))) return;
+  opts.forEach(o=>o.classList.add('disabled'));
+  const selected = i;
+  answered++;
+  const feedback = document.getElementById('feedback');
+  if (selected === q.correct){
+    score++;
+    feedback.innerHTML = '✅ Correct — ' + escapeHtml(q.hint);
+    // tiny confetti burst for correct
+    confetti({
+      particleCount: 18,
+      spread: 50,
+      origin: { y: 0.4 }
+    });
+  } else {
+    feedback.innerHTML = '❌ Wrong — ' + escapeHtml(q.hint) + ` (Correct: ${String.fromCharCode(65+q.correct)})`;
+    // small negative pulse
+  }
+  // mark options visually
+  opts.forEach((el, idx)=>{
+    if (idx === q.correct){
+      el.style.boxShadow = '0 8px 30px rgba(139,211,255,0.06)';
+      el.style.border = '1px solid rgba(139,211,255,0.12)';
+    }
+    if (idx === selected && idx !== q.correct){
+      el.style.opacity = '0.85';
+      el.style.filter = 'grayscale(0.08)';
+    }
+  });
+
+  document.getElementById('score').textContent = `${score} / ${answered}`;
+  document.getElementById('liveScoreText').textContent = `Score: ${score} out of ${questions.length}`;
+  const pct = Math.round(((index+1)/questions.length)*100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('nextBtn').disabled = false;
+  // if last question, change next text to Finish
+  document.getElementById('nextBtn').textContent = (index === questions.length-1) ? 'Finish ✅' : 'Next ➜';
+}
+
+function nextQuestion(){
+  if (index < questions.length - 1){
+    index++;
+    renderQuestion();
+  } else {
+    showEnd();
+  }
+}
+
+function showEnd(){
+  const container = document.getElementById('mainCard');
+  container.innerHTML = '';
+  const pct = score / questions.length;
+  let msg = '';
+  let emoji = '';
+  if (score >= 9){
+    msg = '🌟 You’re a true FOGO Flame! Lightning-fast learner!';
+    emoji = '🔥✨';
+  } else if (score >= 6){
+    msg = '⚡ Almost blazing! Keep your nodes synced.';
+    emoji = '⚡';
+  } else if (score >= 3){
+    msg = '🔥 You’re warming up — dive deeper into FOGO docs.';
+    emoji = '🔥';
+  } else {
+    msg = '🪶 You need more fuel for your FOGO fire!';
+    emoji = '🪶';
+  }
+
+  container.innerHTML = `
+    <div class="end">
+      <div style="font-size:42px;margin-bottom:6px">${emoji}</div>
+      <div style="font-size:20px;font-weight:700">You scored ${score} / ${questions.length}</div>
+      <div style="margin-top:8px;color:var(--muted)">${msg}</div>
+      <div style="margin-top:14px">${renderBreakdown()}</div>
+      <div style="margin-top:16px">
+        <button class="btn primary" onclick="restart()">Play Again</button>
+        <button class="btn" onclick="shareScore()">Share on X</button>
+      </div>
+      <div style="margin-top:14px;color:var(--muted);font-size:13px">✨ Thanks for playing — share your score with the FOGO community!</div>
+    </div>
+  `;
+  // big confetti
+  confetti({
+    particleCount: 200,
+    spread: 80,
+    origin: { y: 0.35 }
+  });
+}
+
+function renderBreakdown(){
+  let html = '<div style="text-align:left;max-width:520px;margin:0 auto"><ol>';
+  for(let i=0;i<questions.length;i++){
+    const q = questions[i];
+    html += `<li style="margin:8px 0"><strong>Q${i+1}.</strong> ${escapeHtml(q.q)} <div style="color:var(--muted);font-size:13px">Correct: ${String.fromCharCode(65+q.correct)} — ${escapeHtml(q.options[q.correct])}</div></li>`;
+  }
+  html += '</ol></div>';
+  return html;
+}
+
+function restart(){
+  index = 0; score = 0; answered = 0;
+  renderQuestion();
+  document.getElementById('score').textContent = '0 / 0';
+  document.getElementById('liveScoreText').textContent = 'Answer a question to earn points ⚡';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = 'Next ➜';
+  document.getElementById('restartBtn').style.display = 'none';
+  // re-render full layout if needed (if previously ended)
+  const sc = document.querySelector('.container');
+  // ensure main card exists
+  if (!document.getElementById('mainCard')){
+    location.reload();
+  }
+}
+
+function shareScore(){
+  const text = encodeURIComponent(`I scored ${score}/10 on the FOGO IQ Challenge! 🔥 Test your speed:`);
+  const url = encodeURIComponent(window.location.href);
+  const shareUrl = `https://x.com/intent/tweet?text=${text}%20${url}%20@fogo`;
+  window.open(shareUrl,'_blank');
+}
+
+function copyLink(){
+  navigator.clipboard.writeText(window.location.href).then(()=>alert('Quiz link copied to clipboard'));
+}
+
+// small helper to escape text
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// initial render
+renderQuestion();
+document.getElementById('score').textContent = '0 / 0';
+</script>
+</body>
+</html>
